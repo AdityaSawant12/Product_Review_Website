@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Reviews Website</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="container mt-4">
+    <h1 class="reveal">Welcome to Product Reviews</h1>
+    
+    <!-- Navigation -->
+    <div class="d-flex justify-content-end mb-3 reveal">
+        <a href="/compare" class="btn btn-info">📊 View Comparison</a>
+    </div>
+    
+    <!-- Search Bar -->
+    <div class="row mb-4 reveal">
+        <div class="col-md-8 mx-auto">
+            <form action="/search" method="GET" class="d-flex">
+                <input type="text" name="q" class="form-control me-2" placeholder="Search products..." value="{{ request.args.get('q', '') }}">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+    </div>
+
+    <p class="reveal mt-4">Select a category to explore:</p>
+    <ul class="list-group reveal">
+        {% for category in categories %}
+        <li class="list-group-item" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);">
+            <a href="/{{ category }}" style="text-decoration:none; color: #e5e7eb;">{{ category|capitalize }}</a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    {% if featured %}
+    <h3 class="mt-4 mb-3 reveal">Featured Products</h3>
+    <div class="row">
+        {% for product in featured %}
+        <div class="col-md-3 mb-4 reveal">
+            <div class="card h-100">
+                {% if product.image %}
+                <img src="{{ product.image }}" class="card-img-top" alt="{{ product.name }}" style="cursor: pointer;" onclick="window.location.href='/product/{{ product.u_id }}'">
+                {% else %}
+                <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height:200px;color:#888;cursor: pointer;" onclick="window.location.href='/product/{{ product.u_id }}'">
+                    No Image
+                </div>
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <h6 class="card-title" style="cursor: pointer;" onclick="window.location.href='/product/{{ product.u_id }}'">{{ product.name }}</h6>
+                    <small class="text-muted">{{ product.category|capitalize }}</small>
+                    {% if product.offer_price %}
+                    <div class="small text-muted">Price: ₹{{ product.offer_price }}</div>
+                    {% endif %}
+                    {% if product.rating %}
+                    <div class="small">Rating: {{ product.rating }}</div>
+                    {% endif %}
+                    <div class="mt-auto">
+                        <a href="/product/{{ product.u_id }}" class="btn btn-sm btn-outline-primary">View Details</a>
+                        <button class="btn btn-sm btn-outline-warning ms-1" onclick="addToComparison('{{ product.u_id }}')" title="Add to Comparison">
+                            📊
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+<script src="/static/reveal.js"></script>
+<script>
+// Comparison functionality
+function addToComparison(productId) {
+    let comparison = JSON.parse(localStorage.getItem('comparison') || '[]');
+    
+    if (comparison.includes(productId)) {
+        alert('This product is already in your comparison list!');
+        return;
+    }
+    
+    if (comparison.length >= 2) {
+        alert('You can only compare 2 products at a time. Please remove a product from your comparison list first.');
+        return;
+    }
+    
+    comparison.push(productId);
+    localStorage.setItem('comparison', JSON.stringify(comparison));
+    
+    // Show success message
+    const button = event.target;
+    const originalText = button.innerHTML;
+    button.innerHTML = '✅';
+    button.classList.remove('btn-outline-warning');
+    button.classList.add('btn-success');
+    
+    setTimeout(() => {
+        button.innerHTML = originalText;
+        button.classList.remove('btn-success');
+        button.classList.add('btn-outline-warning');
+    }, 2000);
+}
+</script>
+</body>
+</html>
